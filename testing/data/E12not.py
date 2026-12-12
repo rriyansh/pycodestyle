@@ -659,3 +659,15 @@ def f1():
          open('/path/to/some/file/being/written', 'w') as file_2, \
          open('just-making-sure-more-continuations-also-work'):
         file_2.write(file_1.read())
+#: Okay
+values = {
+    'key':  # Describe the value without changing its indentation.
+        long_value if condition
+        else fallback,
+}
+#: E131:4:9
+values = {
+    'key': value,  # A value on the same line does not start a new indent.
+    'other': other,
+        'over_indented': fallback,
+}
