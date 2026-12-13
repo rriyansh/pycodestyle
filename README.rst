@@ -59,7 +59,7 @@ latest version.
 Quickstart & Run Commands
 -------------------------
 
-Use Python 3. This runs the CLI from the checkout against a temporary example; there is no server.
+Use Python 3.11+. This runs the CLI from the checkout against a temporary example; there is no server.
 
 .. code-block:: bash
 
