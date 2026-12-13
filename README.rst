@@ -56,6 +56,24 @@ You can install, upgrade, and uninstall ``pycodestyle.py`` with these commands::
 There's also a package for Debian/Ubuntu, but it's not always the
 latest version.
 
+Quickstart & Run Commands
+-------------------------
+
+Use Python 3. This runs the CLI from the checkout against a temporary example; there is no server.
+
+.. code-block:: bash
+
+    git clone https://github.com/rriyansh/pycodestyle.git
+    cd pycodestyle
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -e .
+    python -m pycodestyle --version
+    sample=$(mktemp)
+    printf 'answer = 42\n' > "$sample"
+    python -m pycodestyle "$sample"
+    rm -f "$sample"
+
 Example usage and output
 ------------------------
 
