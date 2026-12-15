@@ -204,6 +204,10 @@ At the project level, a ``setup.cfg`` file or a ``tox.ini`` file is read if
 present. If none of these files have a ``[pycodestyle]`` section, no project
 specific configuration is loaded.
 
+When using ``--config``, specify a readable file. If it cannot be read,
+the command reports an error and exits with status 2 rather than falling
+back to other settings.
+
 
 Error codes
 -----------
