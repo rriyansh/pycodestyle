@@ -2,6 +2,7 @@ import configparser
 import io
 import os.path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 import pycodestyle
@@ -92,6 +93,18 @@ class ShellTestCase(unittest.TestCase):
         config_filenames = [os.path.basename(p)
                             for p in self._config_filenames]
         self.assertTrue('setup.cfg' in config_filenames)
+
+    def test_unreadable_explicit_cli_config(self):
+        with TemporaryDirectory() as directory:
+            missing = os.path.join(directory, 'missing.ini')
+            for path in (missing, directory):
+                with self.subTest(path=path):
+                    stdout, stderr, errcode = self.pycodestyle(
+                        '--config', path, '-',
+                    )
+                    self.assertFalse(stdout)
+                    self.assertEqual(errcode, 2)
+                    self.assertIn('cannot read --config file', stderr)
 
     def test_check_stdin(self):
         pycodestyle.PROJECT_CONFIG = ()

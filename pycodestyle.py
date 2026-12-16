@@ -2544,16 +2544,12 @@ def get_parser(prog='pycodestyle', version=__version__):
     return parser
 
 
-def read_config(options, args, arglist, parser):
+def read_config(options, args, arglist, parser, *, require_cli_config=False):
     """Read and parse configurations.
 
-    If a config file is specified on the command line with the
-    "--config" option, then only it is used for configuration.
-
-    Otherwise, the user configuration (~/.config/pycodestyle) and any
-    local configurations in the current directory or above will be
-    merged together (in that order) using the read method of
-    ConfigParser.
+    The user configuration (~/.config/pycodestyle), local configuration
+    in the current directory or above, and an explicit config file are
+    merged in that order. An explicit file must be readable on the CLI.
     """
     config = configparser.RawConfigParser()
 
@@ -2575,10 +2571,12 @@ def read_config(options, args, arglist, parser):
             break
         (parent, tail) = os.path.split(parent)
 
-    if cli_conf and os.path.isfile(cli_conf):
-        if options.verbose:
-            print('cli configuration: %s' % cli_conf)
-        config.read(cli_conf)
+    if cli_conf is not None and cli_conf is not False:
+        if config.read(cli_conf):
+            if options.verbose:
+                print('cli configuration: %s' % cli_conf)
+        elif require_cli_config:
+            parser.error('cannot read --config file: %s' % cli_conf)
 
     pycodestyle_section = None
     if config.has_section(parser.prog):
@@ -2653,7 +2651,8 @@ def process_options(arglist=None, parse_argv=False, config_file=None,
             args = ['.']
         else:
             parser.error('input not specified')
-    options = read_config(options, args, arglist, parser)
+    options = read_config(options, args, arglist, parser,
+                          require_cli_config=parse_argv)
     options.reporter = parse_argv and options.quiet == 1 and FileReport
 
     options.filename = _parse_multi_options(options.filename)
